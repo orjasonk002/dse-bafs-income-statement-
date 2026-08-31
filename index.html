@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSE BAFS 中四損益表互動學習網頁</title>
+    <style>
+        :root {
+            --primary: #1e40af;
+            --success: #15803d;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Microsoft JhengHei';
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--card);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 24px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        .progress-bar {
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+        .level-tag {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .question-card {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        button.opt-btn {
+            padding: 12px 20px;
+            border: 2px solid #cbd5e1;
+            background: white;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        button.opt-btn:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+        .feedback.correct {
+            background-color: #dcfce7;
+            border: 1px solid #86efac;
+            color: #166534;
+        }
+        .feedback.incorrect {
+            background-color: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+        }
+        .next-btn {
+            display: none;
+            margin-top: 15px;
+            padding: 10px 25px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            float: right;
+        }
+        /* DSE Income Statement Table Format */
+        .statement-box {
+            display: none;
+            margin-top: 30px;
+            border: 2px solid #0f172a;
+            padding: 20px;
+            background: #fff;
+        }
+        .statement-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        .statement-sub {
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 20px;
+            text-decoration: underline;
+        }
+        table.dse-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px;
+        }
+        table.dse-table td {
+            padding: 4px 8px;
+        }
+        .text-right { text-align: right; }
+        .underline { border-bottom: 1px solid #000; }
+        .double-underline { border-bottom: 3px double #000; }
+        .indent-1 { padding-left: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>香港 DSE BAFS 損益表闖關挑戰</h1>
+    <div class="subtitle">適合中四程度 ｜ 分段式掌握銷貨毛利與淨利潤編製</div>
+
+    <div class="progress-bar"><div class="progress" id="progress"></div></div>
+
+    <div id="quiz-section">
+        <div class="level-tag" id="level-tag">Level 1</div>
+        <div class="question-card">
+            <div id="question-text" style="font-size: 18px; font-weight: 600;">載入中...</div>
+            <div class="options" id="options-container"></div>
+        </div>
+        <div class="feedback" id="feedback"></div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">下一題 →</button>
+        <div style="clear: both;"></div>
+    </div>
+
+    <!-- DSE 格式損益表完成輸出 -->
+    <div class="statement-box" id="statement-box">
+        <div class="statement-title">香江貿易公司 (Hong Kong Trading Co.)</div>
+        <div class="statement-sub">截至 2026 年 12 月 31 日止年度損益表 (Income Statement)</div>
+        
+        <table class="dse-table">
+            <tr><td></td><td class="text-right">HK$</td><td class="text-right">HK$</td></tr>
+            <tr><td>銷貨收入 (Sales)</td><td></td><td class="text-right">500,000</td></tr>
+            <tr><td class="indent-1">減：銷貨退回 (Sales returns)</td><td></td><td class="text-right underline">(10,000)</td></tr>
+            <tr><td></td><td></td><td class="text-right" style="font-weight:bold;">490,000</td></tr>
+            <tr><td>減：銷貨成本 (Cost of Goods Sold)</td><td></td><td></td></tr>
+            <tr><td class="indent-1">期初存貨 (Opening Inventory)</td><td class="text-right">30,000</td><td></td></tr>
+            <tr><td class="indent-1">加：購貨 (Purchases)</td><td class="text-right">200,000</td><td></td></tr>
+            <tr><td class="indent-1">加：購貨運費 (Carriage inwards)</td><td class="text-right underline">5,000</td><td></td></tr>
+            <tr><td></td><td class="text-right">235,000</td><td></td></tr>
+            <tr><td class="indent-1">減：期末存貨 (Closing Inventory)</td><td class="text-right underline">(25,000)</td><td class="text-right underline">(210,000)</td></tr>
+            <tr><td style="font-weight:bold;">銷貨毛利 (Gross Profit)</td><td></td><td class="text-right" style="font-weight:bold;">280,000</td></tr>
+            <tr><td>加：其他收益 (Other Income)</td><td></td><td></td></tr>
+            <tr><td class="indent-1">折扣收益 (Discount received)</td><td></td><td class="text-right underline">4,000</td></tr>
+            <tr><td></td><td></td><td class="text-right">284,000</td></tr>
+            <tr><td>減：營業費用 (Expenses)</td><td></td><td></td></tr>
+            <tr><td class="indent-1">銷貨運費 (Carriage outwards)</td><td class="text-right">8,000</td><td></td></tr>
+            <tr><td class="indent-1">租金 (Rent: $60,000 + $5,000 應付)</td><td class="text-right">65,000</td><td></td></tr>
+            <tr><td class="indent-1">薪金 (Salaries)</td><td class="text-right">90,000</td><td></td></tr>
+            <tr><td class="indent-1">設備折舊 (Depreciation)</td><td class="text-right underline">12,000</td><td class="text-right underline">(175,000)</td></tr>
+            <tr><td style="font-weight:bold;">純利 / 淨利潤 (Net Profit)</td><td></td><td class="text-right double-underline" style="font-weight:bold;">109,000</td></tr>
+        </table>
+    </div>
+</div>
+
+<script>
+const praiseList = [
+    "太棒了！你對 DSE BAFS 的概念非常清晰！",
+    "答對了！考官看到你的答案也會讚賞！",
+    "非常好！你已經掌握了會計科目的核心邏輯！",
+    "完全正確！繼續保持這個氣勢！"
+];
+
+const questions = [
+    {
+        level: "Level 1: 銷貨毛利 (Gross Profit)",
+        q: "1. 在 DSE 損益表中，「購貨運費 (Carriage Inwards)」應該如何處理？",
+        options: [
+            "加在「購貨 (Purchases)」項目中，計算銷貨成本",
+            "列為「營業費用 (Expenses)」，在銷貨毛利後扣除",
+            "列為「其他收益 (Other Income)」",
+            "直接從銷貨收入中扣除"
+        ],
+        ans: 0,
+        explain: "DSE 考評解析：購貨運費是為了將貨品運返公司以供售賣所產生的直接成本，因此必須計入「銷貨成本 (COGS)」，加在購貨額上。"
+    },
+    {
+        level: "Level 1: 銷貨毛利 (Gross Profit)",
+        q: "2. 顧客將有破損的貨品退回給我們，這在會計上稱為「銷貨退回 (Sales Returns)」。它在損益表中如何呈現？",
+        options: [
+            "作為費用列在營業費用項目",
+            "從「銷貨收入 (Sales)」中直接減去",
+            "加在購貨成本項目中",
+            "不需處理，只記在日記簿"
+        ],
+        ans: 1,
+        explain: "DSE 考評解析：銷貨退回會減少企業的營業收入，因此在損益表頂端必須從「銷貨收入」中扣除，以計算出「淨銷貨額 (Net Sales)」。"
+    },
+    {
+        level: "Level 2: 費用與收益分類",
+        q: "3. 公司運送貨品給顧客所支付的「銷貨運費 (Carriage Outwards)」，應屬於哪一類？",
+        options: [
+            "銷貨成本 (Cost of Goods Sold)",
+            "營業費用 (Operating Expenses)",
+            "其他收益 (Other Income)",
+            "非流動資產 (Non-current Assets)"
+        ],
+        ans: 1,
+        explain: "DSE 考評解析：注意區分！Carriage Inwards (購貨運費) 屬於銷貨成本；而 Carriage Outwards (銷貨運費) 是銷售過程中的費用，必須列於「營業費用」項下。"
+    },
+    {
+        level: "Level 2: 費用與收益分類",
+        q: "4. 我們向供應商提早付款而獲得的「折扣收益 (Discount Received)」，在損益表中應如何列示？",
+        options: [
+            "列在「其他收益 (Other Income)」，加在銷貨毛利上",
+            "列為營業費用",
+            "從銷貨收入中扣除",
+            "從薪金費用中扣除"
+        ],
+        ans: 0,
+        explain: "DSE 考評解析：Discount Received 是企業額外獲得的理財利益，屬於「其他收益」，應加在銷貨毛利 (Gross Profit) 上。"
+    },
+    {
+        level: "Level 3: 期末調整概念",
+        q: "5. 本年度應付租金為 $60,000，但年底仍有 $5,000 租金尚未支付（應付租金 Accrued Rent）。損益表應列示多少租金費用？",
+        options: [
+            "$60,000",
+            "$55,000",
+            "$65,000",
+            "$5,000"
+        ],
+        ans: 2,
+        explain: "DSE 考評解析：根據權責發生制（Accrual Concept），不論是否已付款，只要屬於本年度的費用就必須全數計入。因此費用為 $60,000 + $5,000 = $65,000。"
+    }
+];
+
+let currentQ = 0;
+
+function loadQuestion() {
+    const qData = questions[currentQ];
+    document.getElementById("level-tag").innerText = qData.level;
+    document.getElementById("question-text").innerText = qData.q;
+    
+    const optionsContainer = document.getElementById("options-container");
+    optionsContainer.innerHTML = "";
+    
+    qData.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(idx);
+        optionsContainer.appendChild(btn);
+    });
+
+    document.getElementById("feedback").style.display = "none";
+    document.getElementById("next-btn").style.display = "none";
+    
+    const progressPercent = (currentQ / questions.length) * 100;
+    document.getElementById("progress").style.width = progressPercent + "%";
+}
+
+function checkAnswer(selectedIdx) {
+    const qData = questions[currentQ];
+    const feedbackEl = document.getElementById("feedback");
+    const btns = document.querySelectorAll(".opt-btn");
+    
+    btns.forEach(btn => btn.disabled = true);
+
+    if (selectedIdx === qData.ans) {
+        const randomPraise = praiseList[Math.floor(Math.random() * praiseList.length)];
+        feedbackEl.className = "feedback correct";
+        feedbackEl.innerHTML = `<strong>🎉 ${randomPraise}</strong><br>${qData.explain}`;
+    } else {
+        feedbackEl.className = "feedback incorrect";
+        feedbackEl.innerHTML = `<strong>❌ 再想想看！</strong><br>${qData.explain}`;
+    }
+    
+    feedbackEl.style.display = "block";
+    document.getElementById("next-btn").style.display = "block";
+}
+
+function nextQuestion() {
+    currentQ++;
+    if (currentQ < questions.length) {
+        loadQuestion();
+    } else {
+        document.getElementById("progress").style.width = "100%";
+        document.getElementById("quiz-section").style.display = "none";
+        document.getElementById("statement-box").style.display = "block";
+    }
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
